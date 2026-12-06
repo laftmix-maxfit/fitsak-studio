@@ -76,3 +76,38 @@ Audit form (main pages): visible `name`*, `website`*, `contact`*; `message` sits
 Every `<form>` has `method="post"`, `action="https://api.web3forms.com/submit"`, `accept-charset="UTF-8"` and static hidden fields `access_key`, `subject` (ends with `(no-JS)`), `from_name`, `redirect` (`<base>/<this page>/?sent=1` on the main pages; on /sites/ each form has its own: `?sent=mockup`, `?sent=contact_inline`, `?sent=consult`), so a submit before or without `app.js` is delivered natively instead of going to the URL as a GET. `app.js` still calls `preventDefault()` and sends its own explicit JSON payload: fixed keys plus the visible fields and radio groups of that form by their `name` (hidden inputs are not read or validated). On `?sent=1` (the first form of the page) or `?sent=<form type>` it hides that form, shows its success text without a request number (the consultation dialog opens for `?sent=consult`) and removes `sent` from the URL; no `generate_lead` is sent for it. Checked on 2026-11-10: with the current Web3Forms plan the `redirect` field was ignored (the visitor lands on Web3Forms' own success page, `https://api.web3forms.com/submit/success`), so `?sent=1` only appears if that changes; the lead is still delivered and the URL carries no data. At the very start, before GA is initialised, `app.js` removes the whole query if it contains `name`, `contact`, `website`, `message` or `business`, so personal data never reaches `page_location`. The audit, consultation and mockup forms have a `<noscript>` note with the Telegram handle. On /sites/ and /ua/sites/ the consultation form lives in a `<dialog>` that cannot be opened without JS; the page buttons (`href="#contact-fallback"`) then jump to the contact block, where the short contact form is a normal form on the page and works natively (`required`, `minlength`), as does the mockup brief in `#mockup`. There is no `<noscript>` copy of the consultation form any more: without JS the page shows two forms, the brief and the short contact form. The Telegram button of the contact block has a static `https://t.me/studiofits` href (JS sets the same value from `js/config.js`): if the handle changes, change it in `js/config.js`, the contact-block buttons of the 4 pages and the `<noscript>` notes together. Email controls carry `.js-only` and are hidden without JS (`<noscript><style>` in the head).
 
 When adding an event, add a row here in the same change.
+
+## Demo shops (/demo/)
+
+Ukrainian-only demo stores that show a client how a shop and its GA4 e-commerce tracking work. Fictional brands, no real payments, no personal data. Not linked from the site yet.
+
+| What | Where |
+| --- | --- |
+| Shop template (all logic, hash routing, cart, analytics panel) | `demo/shop/shop.js`, `demo/shop/shop.css` |
+| Niche data (one file per niche, same schema) | `demo/data/<niche>.json`: `coffee` («Зерно і Ранок»), `petfood` («Хвіст і Миска»), `cosmetics` («Трава і Шовк») |
+| Product pictures (SVG packs in brand colours; replaceable by real photos via `image`) | `demo/assets/<niche>/<id>.svg` |
+| Pages | `demo/<niche>/index.html` |
+
+Page = thin HTML: `<html lang="uk" data-site-lang="ua" data-demo-niche="<niche>">`, `<meta name="robots" content="noindex, nofollow">`, a self canonical (`https://fitsak.com/demo/<niche>/`, needed by `scripts/lint.mjs`), `../../css/style.css`, `../shop/shop.css`, inline `window.FS_PAGE = { demo: true }` **before** `../../js/config.js`, `../../js/app.js` (consent banner + Consent Mode), `../shop/shop.js`; the demo bar («Демо-магазин Fitsak Studio. Не справжній магазин.» + «Хочу такий магазин» → `../../ua/sites/#mockup`), `<div id="shop">` and the `#consent` banner. `robots.txt` has `Disallow: /demo/`; demo pages are **not** in `sitemap.xml` or `scripts/set-base-url.mjs`.
+
+**Add a niche:** write `demo/data/<niche>.json` (schema below), put the pictures into `demo/assets/<niche>/`, copy `demo/coffee/index.html` to `demo/<niche>/index.html` and change `data-demo-niche`, title, description and canonical. No new code.
+
+JSON schema: `{ niche, brand, logoText, colors: { bg, ink, accent, accentInk, soft }, hero: { title, sub, cta, badges: [] }, delivery: { freeFrom, price, text }, products: [ { id, name, category, price, oldPrice?, short, description, image ("assets/<niche>/<id>.svg", relative to `demo/`), variants: [ { label, options: [], priceDelta?: [] } ], hit? } ], subscription: { title, text, discountPercent, periods: [] } }`. Prices in UAH; `priceDelta[i]` is added to `price` for option `i`. 6–8 products per niche.
+
+Routes (hash, browser Back works): `#/`, `#/product/<id>`, `#/cart`, `#/checkout`, `#/done`. Cart: `localStorage` key `fs_demo_cart_<niche>` (in memory if storage is blocked). Checkout is a demo: the fields are disabled and prefilled («Демо Покупець», «+380 00 000 00 00», «м. Демо, відділення 1»), nothing is typed or collected, there is no payment and no `<form>`. `#/done` says «Це демо Fitsak Studio. Замовлення не створено, гроші не списано.»
+
+**Analytics.** `js/config.js` → `DEMO_GA_MEASUREMENT_ID` (separate GA4 property; placeholder `G-XXXXXXXXXX`). On a demo page (`window.FS_PAGE.demo === true`, or `data-demo-niche` on `<html>`) `app.js` uses this ID instead of `GA_MEASUREMENT_ID`: the main fitsak.com GA4 is never loaded there, the placeholder means no `gtag.js` at all, Clarity is off and `scroll_depth` is not sent. Same Consent Mode v2 start and banner as the site. `app.js` exposes `window.FS_ANALYTICS.send(name, params)` on demo pages only; it sends **only after Accept** (`fs_consent` = `granted`) and returns `sent`, `no_consent` or `off` (no ID). The panel «Що бачить аналітика» (right column 340 px from 1024 px; below that a pill «📊 Аналітика (N)» opens a bottom sheet) shows every event with that status: «надіслано в GA4», «не надіслано: немає згоди», «не надіслано: демо-аналітика не підключена». The panel log (max 30) lives in sessionStorage `fs_demo_log_<niche>`.
+
+Demo events (GA4 e-commerce schema, `currency: "UAH"`, `items[]` with `item_id`, `item_name`, `item_category`, `item_variant`, `price`, `quantity`; every event also carries `demo_niche` and `is_demo: true`, plus `page_language` = `ua` from `track()`; no personal data exists to send):
+
+| Event | Extra parameters | Fires when |
+| --- | --- | --- |
+| `view_item_list` | `item_list_name` (`Каталог`), items with `index` | Home page catalogue is shown |
+| `select_item` | `item_list_name` (`Каталог` or `Хіти`) | Click on a product card |
+| `view_item` | `value` | Product page opened |
+| `add_to_cart` | `value` | «У кошик» on the product page, or + in the cart |
+| `remove_from_cart` | `value` | − or «Видалити» in the cart |
+| `view_cart` | `value` | Cart opened |
+| `begin_checkout` | `value` | Click on «Оформити» |
+| `add_shipping_info` | `value`, `shipping_tier` | Checkout step shown |
+| `purchase` | `transaction_id` (`DEMO-<timestamp>`), `value` (items), `shipping` | «Підтвердити замовлення» |

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Бразилія Сантос">
+<rect width="400" height="400" fill="#ecdccd"/>
+<circle cx="200" cy="215" r="150" fill="#f7f1ea" opacity="0.7"/>
+<ellipse cx="200" cy="356" rx="110" ry="12" fill="#000" opacity="0.12"/>
+<path d="M112 92 L288 92 L300 340 Q300 352 288 352 L112 352 Q100 352 100 340 Z" fill="#6f4a32"/>
+<path d="M112 92 L288 92 L292 150 L108 150 Z" fill="#000" opacity="0.12"/>
+<rect x="110" y="70" width="180" height="28" rx="4" fill="#6f4a32"/>
+<path d="M110 76 h180 M110 84 h180 M110 92 h180" stroke="#000" stroke-opacity="0.18" stroke-width="2"/>
+<circle cx="200" cy="81" r="5" fill="#ecdccd"/>
+<text x="200" y="132" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="800" fill="#fff">ЗЕРНО І РАНОК</text>
+<rect x="124" y="168" width="152" height="150" rx="10" fill="#fffaf3"/>
+<g transform="translate(200 196) rotate(-25)"><ellipse rx="13" ry="18" fill="#6f4a32"/><path d="M0 -16 C -6 -6 6 6 0 16" stroke="#fffaf3" stroke-width="3" fill="none"/></g>
+<text x="200" y="230" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="800" fill="#2a1d16">Бразилія</text><text x="200" y="252.42" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="800" fill="#2a1d16">Сантос</text>
+<text x="200" y="306" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#2a1d16">250 г · еспресо</text>
+</svg>

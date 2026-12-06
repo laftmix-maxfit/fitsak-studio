@@ -30,10 +30,12 @@
     return typeof value === "string" && value !== "" && value !== placeholder;
   }
 
-  var gaId = cfg.GA_MEASUREMENT_ID;
+  // demo shops (/demo/): their own GA4 property, no Clarity, no fitsak.com GA4
+  var DEMO = (window.FS_PAGE && window.FS_PAGE.demo === true) || root.hasAttribute("data-demo-niche");
+  var gaId = DEMO ? cfg.DEMO_GA_MEASUREMENT_ID : cfg.GA_MEASUREMENT_ID;
   var gaOn = isSet(gaId, "G-XXXXXXXXXX") && /^G-[A-Z0-9]{6,12}$/.test(gaId) && !/^G-X+$/.test(gaId);
   var clarityId = cfg.CLARITY_ID;
-  var clarityOk = isSet(clarityId, "CLARITY_ID") && /^[a-z0-9]{8,12}$/i.test(clarityId);
+  var clarityOk = !DEMO && isSet(clarityId, "CLARITY_ID") && /^[a-z0-9]{8,12}$/i.test(clarityId);
 
   /* ---------- url parameters: internal, debug, first-touch campaign ---------- */
   var params = null;
@@ -152,6 +154,19 @@
 
   if (gaOn) initGa();
   setClarity(saved === "granted");
+
+  // demo shops send their e-commerce events through this and show the result in their analytics panel.
+  // Unlike the main site, a demo event goes to Google only after Accept, so "not sent" is literally true.
+  if (DEMO) {
+    window.FS_ANALYTICS = {
+      send: function (name, params) {
+        if (!gaOn) return "off";
+        if (saved !== "granted") return "no_consent";
+        track(name, params);
+        return typeof gtag === "function" ? "sent" : "off";
+      }
+    };
+  }
 
   /* ---------- consent banner ---------- */
   var banner = document.getElementById("consent");
@@ -733,7 +748,7 @@
       }
     }
   }
-  window.addEventListener("scroll", function () {
+  if (!DEMO) window.addEventListener("scroll", function () { // demo shops send only their e-commerce events
     if (!ticking) { ticking = true; window.requestAnimationFrame(checkDepth); }
   }, { passive: true });
 

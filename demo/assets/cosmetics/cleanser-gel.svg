@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Гель для вмивання">
+<rect width="400" height="400" fill="#f0dde4"/>
+<circle cx="200" cy="210" r="150" fill="#f8f3f4" opacity="0.85"/>
+<ellipse cx="200" cy="358" rx="92" ry="10" fill="#000" opacity="0.12"/>
+<rect x="132" y="124" width="136" height="226" rx="34" fill="#6a8fb0"/><rect x="146" y="136" width="18" height="190" rx="9" fill="#fff" opacity="0.18"/><rect x="190" y="58" width="20" height="40" fill="#d9c7a3"/><path d="M190 64 h46 v12 h-46z" fill="#d9c7a3"/><rect x="172" y="96" width="56" height="30" rx="6" fill="#d9c7a3"/>
+<rect x="146" y="176" width="108" height="132" rx="10" fill="#fffdfb"/>
+<text x="200" y="198" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="10" font-weight="800" fill="#6a8fb0">ТРАВА І ШОВК</text>
+<text x="200" y="226" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="800" fill="#2b1f24">Гель для</text><text x="200" y="244.88" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="800" fill="#2b1f24">вмивання</text>
+<text x="200" y="294" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" fill="#2b1f24">200 мл</text>
+</svg>

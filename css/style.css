@@ -460,3 +460,8 @@ del { color: var(--muted); }
   .brand__by { display: none; }
   .nav, .nav__links { gap: 16px; }
 }
+@media (max-width: 719px) {
+  /* both chips fit one row at 360 px, also with the longer Ukrainian names */
+  .work__tabs { gap: 8px; }
+  .work__tab { padding: 8px 13px; font-size: 0.9375rem; }
+}

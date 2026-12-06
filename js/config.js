@@ -1,7 +1,7 @@
 // Single place for values to fill in by hand. Nothing here is a secret.
 window.FS_CONFIG = {
   GA_MEASUREMENT_ID: "G-V777NNVEED",   // GA4 Measurement ID; gtag.js loads on every page in Consent Mode v2 advanced (placeholder G-XXXXXXXXXX = GA off)
-  DEMO_GA_MEASUREMENT_ID: "G-XXXXXXXXXX", // separate GA4 property for the demo shops in /demo/ (placeholder = no gtag.js on demo pages at all)
+  DEMO_GA_MEASUREMENT_ID: "G-W05ZTTQNN1", // separate GA4 property for the demo shops in /demo/ (placeholder = no gtag.js on demo pages at all)
   CONTACT_EMAIL: "fitsak.maks@gmail.com",
   CONTACT_TELEGRAM: "studiofits",      // Telegram username without @
   CLARITY_ID: "zdnkqw4cgm",            // Microsoft Clarity project ID ("CLARITY_ID" placeholder = Clarity off)

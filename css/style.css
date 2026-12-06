@@ -422,3 +422,41 @@ del { color: var(--muted); }
 @media (min-width: 720px) {
   .shots.shots--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+
+/* examples (/sites/): groups with tabs; without JS every panel is shown with its heading */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#examples, .work__panel { scroll-margin-top: 64px; }
+.work__tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 28px; }
+.work__tab {
+  min-height: 44px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+  font: 600 1rem/1.2 var(--font); color: var(--ink); background: var(--surface); border: 1.5px solid var(--line);
+}
+.work__tab:hover { border-color: var(--ink); }
+.work__tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.work__title { font-size: 1.25rem; margin: 28px 0 18px; }
+.work__panel + .work__panel { margin-top: 48px; }
+.work__panel:not(:has(> :not(.work__title))) { display: none; } /* an empty group is never shown */
+.work.is-tabs .work__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.work.is-tabs .work__panel + .work__panel { margin-top: 0; }
+.work__panel[hidden] { display: none; }
+.work__case { font-size: clamp(1.4rem, 3.6vw, 1.9rem); line-height: 1.2; margin: 0 0 14px; }
+.demo-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.demo-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+.demo-card__img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-position: 50% 62%; object-fit: cover; border-radius: 10px; margin-bottom: 6px; }
+.demo-card__tag { position: absolute; top: 26px; left: 26px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #1d2224; }
+.demo-card__brand { font-size: 1.25rem; margin: 0; line-height: 1.25; }
+.demo-card__niche { color: var(--accent); font-weight: 600; font-size: 0.9375rem; }
+.demo-card__text { color: var(--muted); font-size: 1rem; flex: 1; }
+.demo-card__lang { color: var(--muted); font-size: 0.8125rem; }
+.demo-card .btn { align-self: stretch; margin-top: 6px; }
+@media (min-width: 720px) {
+  .demo-cards { grid-template-columns: repeat(3, 1fr); }
+  .demo-card__img { aspect-ratio: 4 / 3; }
+}
+
+/* header between 720 and 1023 px: the logo never shrinks, the byline gives way to the nav links */
+.brand img { flex-shrink: 0; }
+@media (min-width: 720px) and (max-width: 1023px) {
+  .brand__by { display: none; }
+  .nav, .nav__links { gap: 16px; }
+}

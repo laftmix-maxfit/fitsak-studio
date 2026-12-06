@@ -730,6 +730,81 @@
     }
   });
 
+  /* ---------- examples (/sites/): groups behind tabs ---------- */
+  // Without JS every .work__panel is shown with its own heading. A group = a tab (role="tab", data-group) + a panel
+  // (role="tabpanel", same id as data-group). A panel with nothing but its heading is removed together with its tab.
+  var work = document.querySelector(".work");
+  if (work) {
+    var tabs = [];
+    var allTabs = work.querySelectorAll('[role="tab"][data-group]');
+    for (var wi = 0; wi < allTabs.length; wi++) {
+      var wPanel = document.getElementById(allTabs[wi].getAttribute("data-group"));
+      var filled = wPanel && Array.prototype.some.call(wPanel.children, function (c) { return !c.classList.contains("work__title"); });
+      if (filled) tabs.push({ tab: allTabs[wi], panel: wPanel });
+      else {
+        allTabs[wi].parentNode.removeChild(allTabs[wi]);
+        if (wPanel) wPanel.parentNode.removeChild(wPanel);
+      }
+    }
+    var tabList = work.querySelector('[role="tablist"]');
+    if (tabs.length < 2) {
+      // one group needs no tabs: keep it as a plain block
+      if (tabList) tabList.parentNode.removeChild(tabList);
+    } else {
+      work.classList.add("is-tabs");
+      var selectGroup = function (index, focus) {
+        for (var j = 0; j < tabs.length; j++) {
+          var on = j === index;
+          tabs[j].tab.setAttribute("aria-selected", on ? "true" : "false");
+          tabs[j].tab.tabIndex = on ? 0 : -1;
+          tabs[j].panel.hidden = !on;
+        }
+        if (focus) tabs[index].tab.focus();
+      };
+      var groupIndex = function (name) {
+        for (var j = 0; j < tabs.length; j++) if (tabs[j].tab.getAttribute("data-group") === name) return j;
+        return -1;
+      };
+      tabs.forEach(function (item, index) {
+        item.tab.addEventListener("click", function () {
+          if (item.tab.getAttribute("aria-selected") === "true") return;
+          selectGroup(index, false);
+          track("examples_tab", { group: item.tab.getAttribute("data-group") });
+        });
+        item.tab.addEventListener("keydown", function (e) {
+          var next = -1;
+          if (e.key === "ArrowRight") next = (index + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = tabs.length - 1;
+          if (next < 0) return;
+          e.preventDefault();
+          selectGroup(next, true);
+          track("examples_tab", { group: tabs[next].tab.getAttribute("data-group") });
+        });
+      });
+      // #schools / #shops (or any other group) opens that group and scrolls to the section
+      var openFromHash = function () {
+        var i = groupIndex(window.location.hash.slice(1));
+        if (i < 0) return false;
+        selectGroup(i, false);
+        scrollToSection(work);
+        return true;
+      };
+      selectGroup(0, false);
+      if (window.location.hash && groupIndex(window.location.hash.slice(1)) >= 0) {
+        var landed = function () {
+          var i = groupIndex(window.location.hash.slice(1));
+          selectGroup(i, false);
+          work.scrollIntoView({ block: "start" }); // no smooth scroll on landing, the browser already jumped here
+        };
+        landed();
+        window.addEventListener("load", landed, { once: true }); // images above may shift the page while loading
+      }
+      window.addEventListener("hashchange", openFromHash);
+    }
+  }
+
   /* ---------- scroll depth ---------- */
   var depthMarks = [25, 50, 75];
   var depthSent = {};

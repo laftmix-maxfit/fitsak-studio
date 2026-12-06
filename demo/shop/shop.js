@@ -294,6 +294,29 @@
   }
   if (desktop.addEventListener) desktop.addEventListener("change", function () { setSheet(false); });
 
+  // Phone/tablet: the pill floats bottom-right. When a main action button ("У кошик", "Оформити",
+  // "Підтвердити замовлення") passes under it, lift the pill just above that button.
+  var pillRaf = 0;
+  function placePill() {
+    pillRaf = 0;
+    if (!ui.pill) return;
+    ui.pill.style.transform = "";
+    if (desktop.matches) return;
+    var p = ui.pill.getBoundingClientRect();
+    if (!p.width) return;
+    var lift = 0;
+    var btns = ui.view.querySelectorAll(".pdp__add, .shop-btn--wide");
+    for (var i = 0; i < btns.length; i++) {
+      var r = btns[i].getBoundingClientRect();
+      if (!r.width) continue;
+      if (r.bottom > p.top - 8 && r.top < p.bottom + 8 && r.right > p.left && r.left < p.right) lift = Math.max(lift, p.bottom - r.top + 8);
+    }
+    if (lift) ui.pill.style.transform = "translateY(" + (-Math.round(lift)) + "px)";
+  }
+  function queuePill() { if (!pillRaf) pillRaf = window.requestAnimationFrame(placePill); }
+  window.addEventListener("scroll", queuePill, { passive: true });
+  window.addEventListener("resize", queuePill);
+
   function renderLog() {
     if (!ui.logList) return;
     clear(ui.logList);
@@ -683,6 +706,7 @@
       window.scrollTo(0, 0);
       try { ui.view.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
     }
+    queuePill();
   }
 
   /* ---------- router ---------- */

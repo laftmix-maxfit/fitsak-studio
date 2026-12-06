@@ -11,5 +11,4 @@
 <rect x="124" y="168" width="152" height="150" rx="10" fill="#fffaf3"/>
 <g transform="translate(200 196) rotate(-25)"><ellipse rx="13" ry="18" fill="#b0683a"/><path d="M0 -16 C -6 -6 6 6 0 16" stroke="#fffaf3" stroke-width="3" fill="none"/></g>
 <text x="200" y="238" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="19" font-weight="800" fill="#2a1d16">Колумбія Уїла</text>
-<text x="200" y="306" text-anchor="middle" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600" fill="#2a1d16">250 г · еспресо і фільтр</text>
 </svg>

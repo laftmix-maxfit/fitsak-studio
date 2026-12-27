@@ -23,7 +23,9 @@ const pages = [
   { file: "privacy/index.html", path: "/privacy/", alt: "/ua/privacy/" },
   { file: "ua/privacy/index.html", path: "/ua/privacy/", alt: "/privacy/" },
   { file: "sites/index.html", path: "/sites/", alt: "/ua/sites/" },
-  { file: "ua/sites/index.html", path: "/ua/sites/", alt: "/sites/" }
+  { file: "ua/sites/index.html", path: "/ua/sites/", alt: "/sites/" },
+  { file: "play.html", path: "/play" }, // English only, no alternate
+  { file: "play/index.html", path: "/play" }
 ];
 
 for (const p of pages) {
@@ -39,14 +41,15 @@ const urls = [
   { loc: "/privacy/", en: "/privacy/", uk: "/ua/privacy/" },
   { loc: "/ua/privacy/", en: "/privacy/", uk: "/ua/privacy/" },
   { loc: "/sites/", en: "/sites/", uk: "/ua/sites/" },
-  { loc: "/ua/sites/", en: "/sites/", uk: "/ua/sites/" }
+  { loc: "/ua/sites/", en: "/sites/", uk: "/ua/sites/" },
+  { loc: "/play" }
 ];
 const entry = (u) => `  <url>
     <loc>${newBase}${u.loc}</loc>
-    <lastmod>${lastmod}</lastmod>
+    <lastmod>${lastmod}</lastmod>${u.en ? `
     <xhtml:link rel="alternate" hreflang="en" href="${newBase}${u.en}"/>
     <xhtml:link rel="alternate" hreflang="uk" href="${newBase}${u.uk}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${newBase}${u.en}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${newBase}${u.en}"/>` : ""}
   </url>`;
 writeFileSync(join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" data-site-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Impossible CAPTCHA — Can You Prove You're Human?</title>
+<meta name="description" content="Draw a perfect circle and prove you're human. Sounds easy? Try the impossible CAPTCHA challenge.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F7F7F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://fitsak.com/play">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fitsak Studio">
+<meta property="og:title" content="The Impossible CAPTCHA — Can You Prove You're Human?">
+<meta property="og:description" content="Draw a perfect circle and prove you're human. Sounds easy?">
+<meta property="og:url" content="https://fitsak.com/play">
+<meta property="og:image" content="https://fitsak.com/assets/play/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A hand-drawn circle scored 99.9% and stamped Rejected, next to the question: Are you really human?">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Impossible CAPTCHA — Can You Prove You're Human?">
+<meta name="twitter:description" content="Draw a perfect circle and prove you're human. Sounds easy?">
+<meta name="twitter:image" content="https://fitsak.com/assets/play/og.png">
+<link rel="stylesheet" href="css/play.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "The Impossible CAPTCHA",
+  "url": "https://fitsak.com/play",
+  "image": "https://fitsak.com/assets/play/og.png",
+  "description": "Draw a perfect circle and prove you're human. An entertainment experience, not a real security check.",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "publisher": { "@id": "https://fitsak.com/#studio" }
+}
+</script>
+<script>try{var t=JSON.parse(localStorage.getItem("fs_play")||"{}").theme;if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./" data-portfolio="logo" aria-label="Fitsak Studio, home page"><b>Fitsak</b> <span>Studio</span></a>
+  <div class="top__tools">
+    <button class="icon" type="button" id="theme" aria-label="Dark mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+    <button class="icon" type="button" id="sound" aria-label="Sound" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="landing" id="landing">
+    <h1>Are you really <span class="human">human?<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M196 12C120-2 22 14 10 58c-11 42 72 56 146 53 78-3 138-24 134-60C286 14 190 4 92 20"/></svg></span></h1>
+    <p class="landing__sub">Let’s find out.</p>
+    <button class="check" type="button" id="start">
+      <span class="check__box" id="check-box"></span>
+      <span class="check__label">I’m not a robot</span>
+      <svg class="check__mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="3"/><path d="M33 8.5A18 18 0 1 0 41 18"/></svg>
+    </button>
+    <noscript><p class="nojs">This test runs on JavaScript. So far, very robotic of you.</p></noscript>
+  </section>
+
+  <section class="game" id="game" aria-label="The test" hidden>
+    <h2 id="prompt">Draw a perfect circle.</h2>
+    <div class="stage" id="stage" data-band="idle">
+      <canvas id="ink" aria-label="Drawing area. Draw one circle around the dot with a finger, a pen or a mouse." role="img"></canvas>
+      <canvas id="tip" aria-hidden="true"></canvas>
+      <span class="stage__dot" aria-hidden="true"></span>
+      <span class="stage__score" id="score" aria-hidden="true"></span>
+    </div>
+    <div class="verdict" role="status" aria-live="polite">
+      <p id="verdict"></p>
+      <p class="verdict__hint" id="hint"></p>
+    </div>
+    <dl class="facts">
+      <div><dt>Attempt</dt> <dd id="attempt">#1</dd></div>
+      <div id="best-row"><dt>Personal best:</dt> <dd id="best">–</dd></div>
+    </dl>
+    <div class="tools">
+      <button class="btn" type="button" id="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2M5 4v4h4"/></svg>Restart</button>
+      <button class="btn" type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></svg>Share</button>
+    </div>
+  </section>
+</main>
+
+<section class="final final--bot" id="bot" aria-labelledby="bot-title" hidden>
+  <div class="final__in">
+    <h2 id="bot-title" tabindex="-1">BOT DETECTED.</h2>
+    <p class="final__lead">You’re too perfect to be human.</p>
+    <div class="final__actions">
+      <button class="btn btn--solid" type="button" data-again>Try again, less perfectly</button>
+      <button class="btn" type="button" data-story="bot">Get my story card</button>
+    </div>
+  </div>
+</section>
+
+<section class="final final--human" id="human" aria-labelledby="human-title" hidden>
+  <canvas class="final__art" id="evidence" aria-hidden="true"></canvas>
+  <div class="final__in">
+    <h2 id="human-title" tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="m8 26 11 11L41 11"/></svg> <span class="vh">✓ </span>HUMAN VERIFIED</h2>
+    <p class="final__lead">Your frustration proves you’re human.</p>
+    <dl class="stats">
+      <div><dt>Attempts</dt><dd id="s-attempts"></dd></div>
+      <div><dt>Best circle</dt><dd id="s-best"></dd></div>
+      <div><dt>Time wasted</dt><dd id="s-time"></dd></div>
+      <div><dt>Humanity</dt><dd id="s-humanity">100%</dd></div>
+    </dl>
+    <div class="final__actions">
+      <button class="btn btn--solid" type="button" id="challenge">Challenge a friend</button>
+      <button class="btn" type="button" data-again>Play again</button>
+    </div>
+    <button class="textlink" type="button" data-story="human">Get my story card</button>
+    <div class="badges"><p id="badge-count"></p><ul id="badges"></ul></div>
+    <p class="cta">Want a website that actually works?<br><a href="./" data-portfolio="victory">Explore Fitsak Studio →</a></p>
+  </div>
+</section>
+
+<canvas class="confetti" id="confetti" aria-hidden="true" hidden></canvas>
+
+<dialog class="sheet" id="sheet" aria-label="Story card">
+  <img id="sheet-img" alt="Your story card" width="1080" height="1920">
+  <p>Press and hold the picture to save it, if the button does nothing.</p>
+  <div class="sheet__actions">
+    <button class="btn btn--solid" type="button" id="sheet-share">Share</button>
+    <a class="btn" id="sheet-save" download="impossible-captcha.png">Download</a>
+    <button class="btn" type="button" id="sheet-close">Close</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="consent" id="consent" role="dialog" aria-label="Cookie consent" hidden>
+  <p>We use cookies for analytics and ads. <a href="privacy/">Details</a></p>
+  <div class="consent__actions">
+    <button type="button" class="btn" data-consent="granted">Accept</button>
+    <button type="button" class="btn" data-consent="denied">Reject</button>
+  </div>
+</div>
+
+<script src="js/config.js?v=7" defer></script>
+<script src="js/play/prelude.js?v=1" defer></script>
+<script src="js/app.js?v=16" defer></script>
+<script src="js/play/geometry.js?v=1" defer></script>
+<script src="js/play/sound.js?v=1" defer></script>
+<script src="js/play/story.js?v=1" defer></script>
+<script src="js/play/game.js?v=1" defer></script>
+</body>
+</html>

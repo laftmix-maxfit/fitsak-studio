@@ -22,6 +22,7 @@ English is the root (`/`), Ukrainian is `/ua/`. Both must stay identical in cont
 | Base URL for canonical/hreflang/OG/JSON-LD/sitemap/robots | `site.json`, applied with `node scripts/set-base-url.mjs <https-url>` |
 | Rule check (forbidden APIs, `?v=`, canonical) | `node scripts/lint.mjs` |
 | New page = add it to the `pages` and `urls` lists in `scripts/set-base-url.mjs` (base URL rewrite + sitemap) | `scripts/set-base-url.mjs` |
+| Local preview that answers like GitHub Pages | `node scripts/preview.mjs` → `http://localhost:4173/play` |
 | Deploy and domain steps | `docs/DEPLOY.md` |
 | Custom domain | `CNAME` file (`fitsak.com`); change it together with `site.json` |
 
@@ -85,6 +86,40 @@ Audit form (main pages): visible `name`*, `website`*, `contact`*; `message` sits
 Every `<form>` has `method="post"`, `action="https://api.web3forms.com/submit"`, `accept-charset="UTF-8"` and static hidden fields `access_key`, `subject` (ends with `(no-JS)`), `from_name`, `redirect` (`<base>/<this page>/?sent=1` on the main pages; on /sites/ each form has its own: `?sent=mockup`, `?sent=contact_inline`, `?sent=consult`), so a submit before or without `app.js` is delivered natively instead of going to the URL as a GET. `app.js` still calls `preventDefault()` and sends its own explicit JSON payload: fixed keys plus the visible fields and radio groups of that form by their `name` (hidden inputs are not read or validated). On `?sent=1` (the first form of the page) or `?sent=<form type>` it hides that form, shows its success text without a request number (the consultation dialog opens for `?sent=consult`) and removes `sent` from the URL; no `generate_lead` is sent for it. Checked on 2026-11-10: with the current Web3Forms plan the `redirect` field was ignored (the visitor lands on Web3Forms' own success page, `https://api.web3forms.com/submit/success`), so `?sent=1` only appears if that changes; the lead is still delivered and the URL carries no data. At the very start, before GA is initialised, `app.js` removes the whole query if it contains `name`, `contact`, `website`, `message` or `business`, so personal data never reaches `page_location`. The audit, consultation and mockup forms have a `<noscript>` note with the Telegram handle. On /sites/ and /ua/sites/ the consultation form lives in a `<dialog>` that cannot be opened without JS; the page buttons (`href="#contact-fallback"`) then jump to the contact block, where the short contact form is a normal form on the page and works natively (`required`, `minlength`), as does the mockup brief in `#mockup`. There is no `<noscript>` copy of the consultation form any more: without JS the page shows two forms, the brief and the short contact form. The Telegram button of the contact block has a static `https://t.me/studiofits` href (JS sets the same value from `js/config.js`): if the handle changes, change it in `js/config.js`, the contact-block buttons of the 4 pages and the `<noscript>` notes together. Email controls carry `.js-only` and are hidden without JS (`<noscript><style>` in the head).
 
 When adding an event, add a row here in the same change.
+
+## The Impossible CAPTCHA (/play)
+
+English-only browser game for social traffic; the exception to the "EN and UA are identical" rule. Not linked from the site menus. Everything runs in the browser, no backend. `css/style.css` is not loaded there.
+
+| What | Where |
+| --- | --- |
+| Page | `play.html` (GitHub Pages serves it as `/play` with no redirect, so it matches the canonical). `play/index.html` is only a stub for `/play/`; it must point at `play.html`, never at `/play` |
+| Styles | `css/play.css` |
+| Score and scribble detection (pure functions, thresholds) | `js/play/geometry.js` |
+| Game states, texts, hints, achievements, sharing, events | `js/play/game.js` |
+| Sounds (Web Audio, no files) | `js/play/sound.js` |
+| 1080x1920 story card and its QR code | `js/play/story.js`. The QR is a fixed matrix of the share link: if the domain changes, make a new one (`segno.make(url, error="l")`, one hex number per row) |
+| Social preview | `assets/play/og.png`, source `assets/play/og.svg` |
+| Tests | `node --test tests/play/geometry.test.mjs`; `node tests/play/e2e.mjs [shots-dir or -] [phones\|tablets\|play\|share]` (Playwright + Chromium) |
+
+Rules: never give the solution away in hints, shared text, the story card (it shows the best circle, or "Drawing classified" when there is none) or the social preview. `js/play/prelude.js` runs between `config.js` and `app.js` and turns Clarity off on this page, because Clarity records pointer movements, i.e. the drawing. Progress lives in `localStorage` key `fs_play` (`best`, `attempts`, `wins`, `seconds`, `sound`, `theme`, `awards`) and is sent nowhere.
+
+Events go through the `gtag` that `app.js` sets up (same Consent Mode, same `traffic_type` rule). All carry `page_language` and `device_type` (`mobile`, `tablet`, `desktop`); all except `captcha_page_view` and `captcha_start` add `attempt_number`, and the game events add `accuracy_score` and `duration_seconds` (visible seconds of this run). Never coordinates.
+
+| Event | Extra parameters | Fires when |
+| --- | --- | --- |
+| `captcha_page_view` | | Page opened |
+| `captcha_start` | `attempt_number` = 0 | Click on the checkbox |
+| `captcha_attempt` | `completion_status` (`rejected`, `incomplete`, `bot_detected`, `human_verified`), `achievement_name` (ids joined with commas, only when something was unlocked) | Every counted attempt; taps, tiny drawings and follow-up strokes of one burst do not count |
+| `captcha_personal_best` | | The saved best result is beaten |
+| `captcha_perfect_circle` | | 100% drawn |
+| `captcha_bot_detected` | `completion_status` | The red screen is shown |
+| `captcha_rage_detected` | | The scribble is recognised |
+| `captcha_completed` | `completion_status`, `achievement_name`; here `accuracy_score` = best circle of the run | The green screen is shown |
+| `captcha_share_click` | `share_method` (`native`, `clipboard`, `story_native`, `story_download`), `completion_status` | A share button is pressed |
+| `captcha_share_success` | same | The share sheet finished or the text was copied. Not sent for `story_download`: the browser does not report it |
+| `captcha_restart` | `completion_status` of the run that was left (`in_progress`, `bot_detected`, `human_verified`) | Restart, Try again, Play again |
+| `captcha_portfolio_click` | `cta_location` (`logo`, `victory`), `completion_status` | Click through to the main site |
 
 ## Demo shops (/demo/)
 
